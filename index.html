@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学数学加减乘除练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .score {
+            font-size: 18px;
+            color: #4a5568;
+            margin: 10px 0 20px;
+        }
+
+        .question {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2d3748;
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f7fafc;
+        }
+
+        .operator-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .operator-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            background: #e2e8f0;
+            transition: 0.2s;
+        }
+
+        .operator-btn.active {
+            background: #4299e1;
+            color: white;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 20px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        input:focus {
+            border-color: #4299e1;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            background: #48bb78;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #38a169;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: #48bb78;
+        }
+
+        .wrong {
+            color: #f56565;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>加减乘除练习器</h1>
+        <div class="score">正确：<span id="correct">0</span> 题 | 总共：<span id="total">0</span> 题</div>
+
+        <div class="operator-btns">
+            <button class="operator-btn active" data-op="+">加法</button>
+            <button class="operator-btn" data-op="-">减法</button>
+            <button class="operator-btn" data-op="×">乘法</button>
+            <button class="operator-btn" data-op="÷">除法</button>
+        </div>
+
+        <div class="question" id="question"></div>
+        <input type="number" id="answer" placeholder="请输入答案" autocomplete="off">
+        <button class="btn" onclick="checkAnswer()">提交答案</button>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // 当前运算符、分数
+        let currentOp = "+";
+        let correctNum = 0;
+        let totalNum = 0;
+        let answer = 0;
+
+        // 切换运算符
+        const opBtns = document.querySelectorAll(".operator-btn");
+        opBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                opBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentOp = btn.dataset.op;
+                generateQuestion();
+            });
+        });
+
+        // 生成题目
+        function generateQuestion() {
+            let a, b;
+            // 100以内随机数
+            a = Math.floor(Math.random() * 50) + 1;
+            b = Math.floor(Math.random() * 50) + 1;
+
+            switch (currentOp) {
+                case "+":
+                    answer = a + b;
+                    break;
+                case "-":
+                    // 确保结果非负
+                    if (a < b) [a, b] = [b, a];
+                    answer = a - b;
+                    break;
+                case "×":
+                    answer = a * b;
+                    break;
+                case "÷":
+                    // 整除，无小数
+                    answer = a;
+                    a = a * b;
+                    break;
+            }
+
+            document.getElementById("question").innerText = `${a} ${currentOp} ${b} = ?`;
+            document.getElementById("answer").value = "";
+            document.getElementById("result").innerText = "";
+            document.getElementById("answer").focus();
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById("answer").value);
+            totalNum++;
+            const res = document.getElementById("result");
+
+            if (userAnswer === answer) {
+                correctNum++;
+                res.innerText = "✅ 回答正确！";
+                res.className = "result correct";
+            } else {
+                res.innerText = `❌ 答案错误，正确答案是：${answer}`;
+                res.className = "result wrong";
+            }
+
+            // 更新分数
+            document.getElementById("correct").innerText = correctNum;
+            document.getElementById("total").innerText = totalNum;
+
+            // 1秒后自动下一题
+            setTimeout(generateQuestion, 1000);
+        }
+
+        // 初始加载题目
+        window.onload = generateQuestion;
+
+        // 回车提交
+        document.getElementById("answer").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") checkAnswer();
+        });
+    </script>
+</body>
+</html>
