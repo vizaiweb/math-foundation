@@ -417,12 +417,21 @@
       font-weight: 500;
       color: #1e293b;
       flex: 1;
-      min-width: 210px;
+      min-width: 160px;
       line-height: 1.5;
     }
 
+    /* 右側作答區（靠最右邊整齊對齊） */
+    .q-answer-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-left: auto;
+    }
+
     .q-input-num {
-      width: 90px;
+      width: 96px;
       padding: 6px 8px;
       font-size: 16px;
       font-weight: bold;
@@ -432,7 +441,16 @@
       color: #1a73e8;
     }
 
+    .q-unit-suffix {
+      display: inline-block;
+      width: 42px;
+      font-weight: bold;
+      text-align: left;
+      color: #1e293b;
+    }
+
     .q-select-unit {
+      width: 112px;
       padding: 6px 10px;
       font-size: 15px;
       font-weight: bold;
@@ -448,7 +466,7 @@
       align-items: center;
       gap: 4px;
       vertical-align: middle;
-      margin: 4px 4px 4px 0;
+      margin: 2px 0;
       flex-wrap: wrap;
     }
 
@@ -486,18 +504,21 @@
       margin-right: 4px;
     }
 
+    /* 批改結果：未批改時隱藏，避免佔用右方空間 */
     .q-result {
+      display: none;
       font-size: 13px;
       font-weight: bold;
-      min-width: 135px;
       text-align: right;
     }
 
     .q-result.ok {
+      display: inline-block;
       color: #2e7d32;
     }
 
     .q-result.bad {
+      display: inline-block;
       color: #d32f2f;
     }
 
@@ -544,8 +565,9 @@
         height: 35px;
         font-size: 15px;
       }
-      .q-result {
-        text-align: left;
+      .q-result.ok,
+      .q-result.bad {
+        text-align: right;
         width: 100%;
       }
     }
@@ -810,7 +832,6 @@
         hrLabel: 'hr',
         minLabel: 'min',
         wordScenarios: [
-          // 求經過時間 (elapsed)
           {
             ask: 'elapsed',
             text: (s, e) => `Leo left home for school at ${s} and arrived at ${e}. How long did the trip take?`
@@ -827,7 +848,6 @@
             ask: 'elapsed',
             text: (s, e) => `The bus left at ${s} and reached the station at ${e}. How long was the ride?`
           },
-          // 求開始時間 (start)
           {
             ask: 'start',
             text: (s, e, dur) => `Amy took ${dur} to finish the running race and crossed the finish line at ${e}. When did she start running?`
@@ -844,7 +864,6 @@
             ask: 'start',
             text: (s, e, dur) => `The art class lasted ${dur} and ended at ${e}. When did the class start?`
           },
-          // 求結束時間 (end)
           {
             ask: 'end',
             text: (s, e, dur) => `Max started doing homework at ${s} and spent ${dur}. What time did he finish?`
@@ -957,7 +976,6 @@
         hrLabel: '小時',
         minLabel: '分鐘',
         wordScenarios: [
-          // 求經過時間 (elapsed)
           {
             ask: 'elapsed',
             text: (s, e) => `小明於 ${s} 出門上學，於 ${e} 到學校，用時多久？`
@@ -974,7 +992,6 @@
             ask: 'elapsed',
             text: (s, e) => `巴士於 ${s} 開出，於 ${e} 抵達目的地，車程共花了多久？`
           },
-          // 求開始時間 (start)
           {
             ask: 'start',
             text: (s, e, dur) => `小花用了 ${dur} 完成跑步比賽，於 ${e} 到達終點，她是什麼時候起跑的？`
@@ -991,7 +1008,6 @@
             ask: 'start',
             text: (s, e, dur) => `美術課上了 ${dur}，於 ${e} 下課，這堂課是什麼時候開始的？`
           },
-          // 求結束時間 (end)
           {
             ask: 'end',
             text: (s, e, dur) => `阿明於 ${s} 開始寫功課，花了 ${dur} 寫完，他是什麼時候寫完的？`
@@ -1371,6 +1387,9 @@
         qText.className = 'q-text';
         qText.textContent = `${idx + 1}. ${dict.formatConvPrompt(q, dict.units)}`;
 
+        const ansGroup = document.createElement('div');
+        ansGroup.className = 'q-answer-group';
+
         const input = document.createElement('input');
         input.type = 'number';
         input.className = 'q-input-num';
@@ -1382,15 +1401,17 @@
         });
 
         const suffix = document.createElement('span');
-        suffix.style.fontWeight = 'bold';
+        suffix.className = 'q-unit-suffix';
         suffix.textContent = dict.units[q.suffixUnit];
+
+        ansGroup.appendChild(input);
+        ansGroup.appendChild(suffix);
 
         const res = document.createElement('div');
         res.className = 'q-result';
 
         row.appendChild(qText);
-        row.appendChild(input);
-        row.appendChild(suffix);
+        row.appendChild(ansGroup);
         row.appendChild(res);
         convContainer.appendChild(row);
       });
@@ -1403,6 +1424,9 @@
         const qText = document.createElement('div');
         qText.className = 'q-text';
         qText.textContent = `${idx + 1}. ${bankItem.format(dict.units)}`;
+
+        const ansGroup = document.createElement('div');
+        ansGroup.className = 'q-answer-group';
 
         const select = document.createElement('select');
         select.className = 'q-select-unit';
@@ -1424,11 +1448,13 @@
           currentCtxSet[idx].userUnit = e.target.value;
         });
 
+        ansGroup.appendChild(select);
+
         const res = document.createElement('div');
         res.className = 'q-result';
 
         row.appendChild(qText);
-        row.appendChild(select);
+        row.appendChild(ansGroup);
         row.appendChild(res);
         ctxContainer.appendChild(row);
       });
@@ -1507,7 +1533,7 @@
     }
 
     function generateOneMathTimeQuestion(typeIndex) {
-      const startH = Math.floor(Math.random() * 14) + 6; // 06:00 ~ 19:59
+      const startH = Math.floor(Math.random() * 14) + 6;
       const startM = Math.random() < 0.75
         ? Math.floor(Math.random() * 12) * 5
         : Math.floor(Math.random() * 60);
@@ -1564,19 +1590,18 @@
 
     function generateOneWordTimeQuestion() {
       const scenarioIndex = Math.floor(Math.random() * i18n.en.wordScenarios.length);
-      const askType = i18n.en.wordScenarios[scenarioIndex].ask; // 'elapsed' | 'start' | 'end'
+      const askType = i18n.en.wordScenarios[scenarioIndex].ask;
 
-      const startH = Math.floor(Math.random() * 13) + 7; // 07:00 ~ 19:59
+      const startH = Math.floor(Math.random() * 13) + 7;
       const startM = Math.random() < 0.75
         ? Math.floor(Math.random() * 12) * 5
         : Math.floor(Math.random() * 60);
       const startTotal = startH * 60 + startM;
 
-      // 經過時間：至少 15 分鐘，最多 3 小時 50 分鐘
-      const durH = Math.floor(Math.random() * 3); // 0 ~ 2 小時
+      const durH = Math.floor(Math.random() * 3);
       const durM = durH === 0
-        ? (Math.floor(Math.random() * 9) + 3) * 5 // 15 ~ 55 分鐘
-        : (Math.floor(Math.random() * 11) + 1) * 5; // 5 ~ 55 分鐘
+        ? (Math.floor(Math.random() * 9) + 3) * 5
+        : (Math.floor(Math.random() * 11) + 1) * 5;
       const diffMins = durH * 60 + durM;
       const endTotal = startTotal + diffMins;
 
@@ -1720,15 +1745,24 @@
         if (!item.isWord) {
           const widget = createClockTimeWidget(item, idx, resetInputs);
           if (item.mode === 'add_end') {
-            qText.append(`${idx + 1}. ${format12H(item.startObj)} + ${durStr} = `);
-            qText.appendChild(widget);
+            qText.textContent = `${idx + 1}. ${format12H(item.startObj)} + ${durStr} =`;
+            const ansGroup = document.createElement('div');
+            ansGroup.className = 'q-answer-group';
+            ansGroup.appendChild(widget);
+            row.appendChild(qText);
+            row.appendChild(ansGroup);
           } else if (item.mode === 'sub_start') {
-            qText.append(`${idx + 1}. ${format12H(item.startObj)} - ${durStr} = `);
-            qText.appendChild(widget);
+            qText.textContent = `${idx + 1}. ${format12H(item.startObj)} - ${durStr} =`;
+            const ansGroup = document.createElement('div');
+            ansGroup.className = 'q-answer-group';
+            ansGroup.appendChild(widget);
+            row.appendChild(qText);
+            row.appendChild(ansGroup);
           } else {
             qText.append(`${idx + 1}. `);
             qText.appendChild(widget);
             qText.append(` + ${durStr} = ${format12H(item.endObj)}`);
+            row.appendChild(qText);
           }
         } else {
           const sc = dict.wordScenarios[item.scenarioIndex];
@@ -1736,18 +1770,21 @@
           promptLine.textContent = `${idx + 1}. ${sc.text(format12H(item.startObj), format12H(item.endObj), durStr)}`;
           qText.appendChild(promptLine);
 
+          const ansGroup = document.createElement('div');
+          ansGroup.className = 'q-answer-group';
           if (item.ask === 'elapsed') {
-            qText.appendChild(createDurationWidget(item, idx, resetInputs, dict));
+            ansGroup.appendChild(createDurationWidget(item, idx, resetInputs, dict));
           } else {
-            qText.appendChild(createClockTimeWidget(item, idx, resetInputs));
+            ansGroup.appendChild(createClockTimeWidget(item, idx, resetInputs));
           }
+          row.appendChild(qText);
+          row.appendChild(ansGroup);
         }
 
         const res = document.createElement('div');
         res.className = 'q-result';
-
-        row.appendChild(qText);
         row.appendChild(res);
+
         container.appendChild(row);
       });
     }
