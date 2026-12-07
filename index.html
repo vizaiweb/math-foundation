@@ -1,225 +1,1907 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小学数学加减乘除练习</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Microsoft YaHei", sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplication Table & Math Practice</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 56px;
+      margin: 0;
+      background-color: #f8f9fa;
+      color: #333;
+    }
 
-        body {
-            background-color: #f5f7fa;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
+    /* 頂部工具列：分頁 + 語言切換 */
+    .top-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
 
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 500px;
-            text-align: center;
-        }
+    .tab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-        h1 {
-            color: #2d3748;
-            margin-bottom: 10px;
-            font-size: 24px;
-        }
+    .tab-btn {
+      padding: 9px 14px;
+      font-size: 14px;
+      border: 2px solid #1a73e8;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #ffffff;
+      color: #1a73e8;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
 
-        .score {
-            font-size: 18px;
-            color: #4a5568;
-            margin: 10px 0 20px;
-        }
+    .tab-btn.active {
+      background-color: #1a73e8;
+      color: #ffffff;
+    }
 
-        .question {
-            font-size: 32px;
-            font-weight: bold;
-            color: #2d3748;
-            margin: 30px 0;
-            padding: 20px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            background: #f7fafc;
-        }
+    .lang-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      border: 2px solid #ff9800;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #fff3e0;
+      color: #e65100;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
 
-        .operator-btns {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-bottom: 20px;
-        }
+    .lang-btn:hover {
+      background-color: #ffe0b2;
+    }
 
-        .operator-btn {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            cursor: pointer;
-            background: #e2e8f0;
-            transition: 0.2s;
-        }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+      text-align: center;
+    }
 
-        .operator-btn.active {
-            background: #4299e1;
-            color: white;
-        }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      color: #2c3e50;
+      text-align: center;
+    }
 
-        input {
-            width: 100%;
-            padding: 14px;
-            font-size: 20px;
-            text-align: center;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            outline: none;
-            margin-bottom: 20px;
-        }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
 
-        input:focus {
-            border-color: #4299e1;
-        }
+    .controls {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-        .btn {
-            width: 100%;
-            padding: 14px;
-            font-size: 18px;
-            border: none;
-            border-radius: 12px;
-            background: #48bb78;
-            color: white;
-            cursor: pointer;
-            transition: 0.2s;
-        }
+    button.action-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #ff9800;
+      color: white;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
 
-        .btn:hover {
-            background: #38a169;
-        }
+    button.action-btn:hover {
+      background-color: #e68900;
+    }
 
-        .result {
-            margin-top: 20px;
-            font-size: 18px;
-            font-weight: bold;
-        }
+    button.secondary {
+      background-color: #607d8b;
+    }
 
-        .correct {
-            color: #48bb78;
-        }
+    button.secondary:hover {
+      background-color: #455a64;
+    }
 
-        .wrong {
-            color: #f56565;
-        }
-    </style>
+    button.primary-blue {
+      background-color: #1a73e8;
+    }
+
+    button.primary-blue:hover {
+      background-color: #1557b0;
+    }
+
+    /* 99乘法表樣式 */
+    table {
+      border-collapse: collapse;
+      border: 3px solid #ff9800;
+      background-color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    td {
+      width: 48px;
+      height: 48px;
+      text-align: center;
+      vertical-align: middle;
+      border: 2px solid #ff9800;
+      font-size: 19px;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .header {
+      background-color: #fff3e0;
+      color: #222;
+    }
+
+    .cell {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hidden {
+      background-color: #4285f4;
+      color: transparent;
+      position: relative;
+    }
+
+    .hidden::after {
+      content: "?";
+      color: rgba(255, 255, 255, 0.75);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 17px;
+    }
+
+    .hidden:hover {
+      background-color: #3367d6;
+    }
+
+    .revealed {
+      background-color: #ffffff;
+      color: #1a73e8;
+    }
+
+    /* 卡片區塊 */
+    .card {
+      margin-top: 22px;
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-top: 4px solid #1a73e8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mode-select {
+      margin-bottom: 12px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .score-board {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 14px;
+      background: #f1f5f9;
+      padding: 6px 14px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    /* 乘法直式區 */
+    .vertical-math {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1.3;
+      width: 170px;
+      margin: 8px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .math-row {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 8px;
+      box-sizing: border-box;
+    }
+
+    .math-row.multiplier {
+      justify-content: space-between;
+      border-bottom: 3px solid #333;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+
+    /* 除法直式區 */
+    .division-math {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 30px;
+      font-weight: bold;
+      margin: 8px 0 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .div-top-quotient {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      padding-left: 36px;
+    }
+
+    .div-label {
+      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #555;
+    }
+
+    .div-body {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .div-divisor {
+      display: flex;
+      align-items: center;
+      padding: 4px 10px 4px 4px;
+    }
+
+    .div-bracket-dividend {
+      border-top: 3px solid #333;
+      border-left: 3px solid #333;
+      border-top-left-radius: 14px;
+      padding: 4px 14px 4px 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .div-remainder-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 36px;
+    }
+
+    .answer-input {
+      width: 120px;
+      font-size: 26px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      text-align: right;
+      padding: 4px 8px;
+      border: 2px solid #90caf9;
+      border-radius: 6px;
+      outline: none;
+      color: #1a73e8;
+    }
+
+    .answer-input.small-input {
+      width: 82px;
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .answer-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+    }
+
+    .answer-input::-webkit-outer-spin-button,
+    .answer-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .feedback {
+      min-height: 26px;
+      margin: 12px 0;
+      font-size: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .feedback.correct {
+      color: #2e7d32;
+    }
+
+    .feedback.wrong {
+      color: #d32f2f;
+    }
+
+    /* 提示卡片（長度 & 時間共用） */
+    .unit-tip-box {
+      width: 100%;
+      background-color: #fff8e1;
+      border: 2px solid #ffb300;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .unit-tip-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #b26a00;
+      margin-bottom: 6px;
+    }
+
+    .unit-tip-formulas {
+      font-size: 16px;
+      font-weight: bold;
+      color: #222;
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .quiz-group {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      box-sizing: border-box;
+      margin-bottom: 14px;
+    }
+
+    .question-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 8px;
+      border-bottom: 1px dashed #cbd5e1;
+      flex-wrap: wrap;
+    }
+
+    .question-item.word-problem {
+      background-color: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      margin-top: 8px;
+      border-bottom: 1px solid #bfdbfe;
+    }
+
+    .question-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1e293b;
+      flex: 1;
+      min-width: 210px;
+      line-height: 1.5;
+    }
+
+    .q-input-num {
+      width: 90px;
+      padding: 6px 8px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      border: 2px solid #90caf9;
+      border-radius: 6px;
+      color: #1a73e8;
+    }
+
+    .q-select-unit {
+      padding: 6px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 2px solid #90caf9;
+      border-radius: 6px;
+      color: #1a73e8;
+      background: #fff;
+    }
+
+    /* 時間題目專用輸入框 */
+    .time-inline-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: middle;
+      margin: 4px 4px 4px 0;
+      flex-wrap: wrap;
+    }
+
+    .time-box {
+      width: 48px;
+      padding: 5px 4px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      border: 2px solid #90caf9;
+      border-radius: 6px;
+      color: #1a73e8;
+    }
+
+    .time-box::-webkit-outer-spin-button,
+    .time-box::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .time-ampm {
+      padding: 5px 6px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 2px solid #90caf9;
+      border-radius: 6px;
+      color: #1a73e8;
+      background: #fff;
+    }
+
+    .dur-unit-lbl {
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+      margin-right: 4px;
+    }
+
+    .q-result {
+      font-size: 13px;
+      font-weight: bold;
+      min-width: 135px;
+      text-align: right;
+    }
+
+    .q-result.ok {
+      color: #2e7d32;
+    }
+
+    .q-result.bad {
+      color: #d32f2f;
+    }
+
+    /* 手寫草稿板 */
+    .scratchpad-container {
+      width: 100%;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #ccc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .scratchpad-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .scratchpad-header span {
+      font-size: 14px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    canvas.scratchpad {
+      width: 100%;
+      height: 200px;
+      background-color: #fffdf7;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: crosshair;
+      touch-action: none;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    @media (max-width: 550px) {
+      td {
+        width: 35px;
+        height: 35px;
+        font-size: 15px;
+      }
+      .q-result {
+        text-align: left;
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>加减乘除练习器</h1>
-        <div class="score">正确：<span id="correct">0</span> 题 | 总共：<span id="total">0</span> 题</div>
 
-        <div class="operator-btns">
-            <button class="operator-btn active" data-op="+">加法</button>
-            <button class="operator-btn" data-op="-">减法</button>
-            <button class="operator-btn" data-op="×">乘法</button>
-            <button class="operator-btn" data-op="÷">除法</button>
-        </div>
+  <!-- 頂部導覽與語言切換 -->
+  <div class="top-bar">
+    <div class="tab-group">
+      <button id="tab-muldiv" class="tab-btn active" onclick="switchTab('muldiv')"></button>
+      <button id="tab-length" class="tab-btn" onclick="switchTab('length')"></button>
+      <button id="tab-time" class="tab-btn" onclick="switchTab('time')"></button>
+    </div>
+    <button id="lang-toggle" class="lang-btn" onclick="toggleLanguage()">繁體中文</button>
+  </div>
 
-        <div class="question" id="question"></div>
-        <input type="number" id="answer" placeholder="请输入答案" autocomplete="off">
-        <button class="btn" onclick="checkAnswer()">提交答案</button>
-        <div class="result" id="result"></div>
+  <!-- ================= 分頁一：99 乘法表與直式乘除法 ================= -->
+  <div id="page-muldiv" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+    <h1 id="mul-title"></h1>
+
+    <div class="controls">
+      <button class="action-btn" id="btn-hide-all" onclick="toggleAll(false)"></button>
+      <button class="action-btn secondary" id="btn-show-all" onclick="toggleAll(true)"></button>
     </div>
 
-    <script>
-        // 当前运算符、分数
-        let currentOp = "+";
-        let correctNum = 0;
-        let totalNum = 0;
-        let answer = 0;
+    <table id="multiplication-table"></table>
 
-        // 切换运算符
-        const opBtns = document.querySelectorAll(".operator-btn");
-        opBtns.forEach(btn => {
-            btn.addEventListener("click", () => {
-                opBtns.forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                currentOp = btn.dataset.op;
-                generateQuestion();
-            });
-        });
+    <div class="card">
+      <h2 id="vertical-heading"></h2>
 
-        // 生成题目
-        function generateQuestion() {
-            let a, b;
-            // 100以内随机数
-            a = Math.floor(Math.random() * 50) + 1;
-            b = Math.floor(Math.random() * 50) + 1;
+      <div class="mode-select">
+        <label for="difficulty" id="label-mode"></label>
+        <select id="difficulty" onchange="generateVerticalQuestion()"></select>
+      </div>
 
-            switch (currentOp) {
-                case "+":
-                    answer = a + b;
-                    break;
-                case "-":
-                    // 确保结果非负
-                    if (a < b) [a, b] = [b, a];
-                    answer = a - b;
-                    break;
-                case "×":
-                    answer = a * b;
-                    break;
-                case "÷":
-                    // 整除，无小数
-                    answer = a;
-                    a = a * b;
-                    break;
-            }
+      <div class="score-board" id="v-score-board"></div>
 
-            document.getElementById("question").innerText = `${a} ${currentOp} ${b} = ?`;
-            document.getElementById("answer").value = "";
-            document.getElementById("result").innerText = "";
-            document.getElementById("answer").focus();
+      <!-- 乘法直式 -->
+      <div class="vertical-math" id="mul-area">
+        <div class="math-row" id="num-top">12</div>
+        <div class="math-row multiplier">
+          <span>×</span>
+          <span id="num-bottom">4</span>
+        </div>
+        <input type="number" id="mul-answer" class="answer-input" placeholder="?" inputmode="numeric">
+      </div>
+
+      <!-- 除法直式 -->
+      <div class="division-math" id="div-area" style="display: none;">
+        <div class="div-top-quotient">
+          <span class="div-label" id="lbl-quotient"></span>
+          <input type="number" id="div-quotient" class="answer-input small-input" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="div-body">
+          <div class="div-divisor" id="div-divisor">4</div>
+          <div class="div-bracket-dividend" id="div-dividend">55</div>
+        </div>
+        <div class="div-remainder-row" id="div-remainder-row">
+          <span class="div-label" id="lbl-remainder"></span>
+          <input type="number" id="div-remainder" class="answer-input small-input" placeholder="0" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="action-btn primary-blue" id="btn-check-v" onclick="checkVerticalAnswer()"></button>
+        <button class="action-btn secondary" id="btn-next-v" onclick="generateVerticalQuestion()"></button>
+      </div>
+
+      <div id="v-feedback" class="feedback"></div>
+
+      <!-- 草稿板 1 -->
+      <div class="scratchpad-container">
+        <div class="scratchpad-header">
+          <span id="lbl-scratch-1"></span>
+          <button class="action-btn secondary" style="padding: 4px 10px; font-size: 12px;" onclick="clearCanvas('scratch-1')" id="btn-clear-1"></button>
+        </div>
+        <canvas id="scratch-1" class="scratchpad"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 分頁二：長度單位轉換練習 ================= -->
+  <div id="page-length" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+    <h1 id="len-title"></h1>
+
+    <div class="card">
+      <div class="unit-tip-box">
+        <div class="unit-tip-title" id="len-tip-title"></div>
+        <div class="unit-tip-formulas">
+          <span id="formula-1"></span>
+          <span>|</span>
+          <span id="formula-2"></span>
+        </div>
+      </div>
+
+      <div class="score-board" id="len-score-board"></div>
+
+      <div class="quiz-group">
+        <h3 id="conv-heading"></h3>
+        <div id="conversion-questions"></div>
+      </div>
+
+      <div class="quiz-group">
+        <h3 id="ctx-heading"></h3>
+        <div id="context-questions"></div>
+      </div>
+
+      <div class="controls">
+        <button class="action-btn primary-blue" id="btn-check-len" onclick="checkLengthAnswers()"></button>
+        <button class="action-btn" id="btn-new-len" onclick="generateLengthSet()"></button>
+      </div>
+
+      <div id="len-feedback" class="feedback"></div>
+
+      <!-- 草稿板 2 -->
+      <div class="scratchpad-container">
+        <div class="scratchpad-header">
+          <span id="lbl-scratch-2"></span>
+          <button class="action-btn secondary" style="padding: 4px 10px; font-size: 12px;" onclick="clearCanvas('scratch-2')" id="btn-clear-2"></button>
+        </div>
+        <canvas id="scratch-2" class="scratchpad"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 分頁三：時鐘加減練習 ================= -->
+  <div id="page-time" style="display: none; width: 100%; flex-direction: column; align-items: center;">
+    <h1 id="time-title"></h1>
+
+    <div class="card">
+      <div class="unit-tip-box">
+        <div class="unit-tip-title" id="time-tip-title"></div>
+        <div class="unit-tip-formulas">
+          <span id="time-formula-1"></span>
+          <span>|</span>
+          <span id="time-formula-2"></span>
+        </div>
+      </div>
+
+      <div class="score-board" id="time-score-board"></div>
+
+      <div class="quiz-group">
+        <h3 id="time-quiz-heading"></h3>
+        <div id="time-questions"></div>
+      </div>
+
+      <div class="controls">
+        <button class="action-btn primary-blue" id="btn-check-time" onclick="checkTimeAnswers()"></button>
+        <button class="action-btn" id="btn-new-time" onclick="generateTimeSet()"></button>
+      </div>
+
+      <div id="time-feedback" class="feedback"></div>
+
+      <!-- 草稿板 3 -->
+      <div class="scratchpad-container">
+        <div class="scratchpad-header">
+          <span id="lbl-scratch-3"></span>
+          <button class="action-btn secondary" style="padding: 4px 10px; font-size: 12px;" onclick="clearCanvas('scratch-3')" id="btn-clear-3"></button>
+        </div>
+        <canvas id="scratch-3" class="scratchpad"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 語言字典（預設英文 'en'） ================= */
+    let currentLang = 'en';
+
+    const i18n = {
+      en: {
+        docTitle: 'Multiplication Table & Math Practice',
+        langBtn: '繁體中文',
+        tabMulDiv: 'Multiplication & Division',
+        tabLength: 'Length Conversion',
+        tabTime: 'Clock Time Practice',
+        mulTitle: 'Multiplication Table (Click a cell to reveal)',
+        btnHideAll: 'Hide All',
+        btnShowAll: 'Show All',
+        verticalHeading: 'Vertical Multiplication & Division',
+        labelMode: 'Mode:',
+        modes: {
+          'div-remainder': 'Division: With Remainder (Vertical)',
+          'div-mixed': 'Division: Mixed (Exact & Remainder)',
+          'div-exact': 'Division: Exact (÷ 1-digit)',
+          'mul-mixed': 'Multiplication: Mixed (1-digit & 2-digit × 1-digit)',
+          'mul-single': 'Multiplication: 1-digit × 1-digit',
+          'mul-double': 'Multiplication: 2-digit × 1-digit',
+          'all-mixed': 'All Mixed (Mul & Div)'
+        },
+        vScore: (c, t) => `Correct: <strong>${c}</strong> / Total: <strong>${t}</strong>`,
+        lblQuotient: 'Quotient',
+        lblRemainder: 'Remainder',
+        btnCheckV: 'Check Answer',
+        btnNextV: 'Next Question',
+        needNum: 'Please enter a number first!',
+        needDiv: 'Please enter the quotient (and remainder)!',
+        vCorrect: (s) => `✅ Correct! ${s}`,
+        vWrong: '❌ Try again! Use the scratchpad below to calculate.',
+        scratch: '✏️ Scratchpad (Draw to calculate)',
+        clearScratch: 'Clear',
+        lenTitle: 'Length Unit Conversion Practice',
+        lenTipTitle: 'Conversion Reference',
+        formula1: '1 m = 100 cm',
+        formula2: '1 cm = 10 mm',
+        convHeading: 'Part 1: Unit Conversion (3 Questions)',
+        ctxHeading: 'Part 2: Choose the Right Unit (3 Questions)',
+        units: { m: 'm', cm: 'cm', mm: 'mm' },
+        selectUnitPlaceholder: '-- Unit --',
+        btnCheckLen: 'Check All 6',
+        btnNewLen: 'New Set (6 Qs)',
+        lenScore: (c, t) => `Total Score: <strong>${c}</strong> / <strong>${t}</strong>`,
+        okBadge: '✅ Correct',
+        badBadge: (ans) => `❌ Ans: ${ans}`,
+        lenSummary: (c) => c === 6
+          ? '🎉 Awesome! All 6 answers are correct!'
+          : `You got ${c} out of 6 correct. Keep practicing!`,
+        formatConvPrompt: (q, u) => {
+          if (q.kind === 'm_to_cm') return `${q.a} ${u.m} =`;
+          if (q.kind === 'cm_to_mm') return `${q.a} ${u.cm} =`;
+          if (q.kind === 'm_cm_to_cm') return `${q.a} ${u.m} ${q.b} ${u.cm} =`;
+          if (q.kind === 'mm_to_cm') return `${q.a} ${u.mm} =`;
+          if (q.kind === 'cm_to_m') return `${q.a} ${u.cm} =`;
+          if (q.kind === 'cm_mm_to_mm') return `${q.a} ${u.cm} ${q.b} ${u.mm} =`;
+          return '';
+        },
+        contextBank: [
+          { id: 'coin', format: () => `A coin is about 3 ___ thick.`, ans: 'mm' },
+          { id: 'ant', format: () => `An ant is about 5 ___ long.`, ans: 'mm' },
+          { id: 'lead', format: () => `A pencil lead is about 2 ___ wide.`, ans: 'mm' },
+          { id: 'sesame', format: () => `A sesame seed is about 3 ___ long.`, ans: 'mm' },
+          { id: 'card', format: () => `A credit card is about 1 ___ thick.`, ans: 'mm' },
+          { id: 'tom', format: () => `Tom is 150 ___ tall.`, ans: 'cm' },
+          { id: 'umbrella', format: () => `An umbrella is about 100 ___ long.`, ans: 'cm' },
+          { id: 'pencil', format: () => `A pencil is about 18 ___ long.`, ans: 'cm' },
+          { id: 'book', format: () => `A math textbook is about 21 ___ wide.`, ans: 'cm' },
+          { id: 'desk', format: () => `A desk is about 75 ___ high.`, ans: 'cm' },
+          { id: 'palm', format: () => `A palm is about 8 ___ wide.`, ans: 'cm' },
+          { id: 'door', format: () => `A classroom door is about 2 ___ high.`, ans: 'm' },
+          { id: 'bus', format: () => `A school bus is about 10 ___ long.`, ans: 'm' },
+          { id: 'court', format: () => `A basketball court is about 28 ___ long.`, ans: 'm' },
+          { id: 'tree', format: () => `A tree is about 8 ___ tall.`, ans: 'm' },
+          { id: 'pool', format: () => `A swimming pool is about 50 ___ long.`, ans: 'm' }
+        ],
+        /* 時間加減分頁文字 */
+        timeTitle: 'Clock Time Addition & Subtraction',
+        timeTipTitle: 'Time Reference',
+        timeFormula1: '1 hour = 60 minutes',
+        timeFormula2: '12:00 pm = Noon (am ↔ pm)',
+        timeQuizHeading: 'Time Calculation (3 Math + 1 Story Question)',
+        btnCheckTime: 'Check All 4',
+        btnNewTime: 'New Set (4 Qs)',
+        timeSummary: (c) => c === 4
+          ? '🎉 Amazing! All 4 time questions are correct!'
+          : `You got ${c} out of 4 correct. Keep going!`,
+        formatDuration: (h, m) => {
+          const parts = [];
+          if (h > 0) parts.push(`${h} ${h === 1 ? 'hour' : 'hours'}`);
+          if (m > 0) parts.push(`${m} ${m === 1 ? 'minute' : 'minutes'}`);
+          return parts.join(' and ');
+        },
+        hrLabel: 'hr',
+        minLabel: 'min',
+        wordScenarios: [
+          // 求經過時間 (elapsed)
+          {
+            ask: 'elapsed',
+            text: (s, e) => `Leo left home for school at ${s} and arrived at ${e}. How long did the trip take?`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `A movie started at ${s} and ended at ${e}. How long was the movie?`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `Mia started reading at ${s} and stopped at ${e}. How long did she read?`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `The bus left at ${s} and reached the station at ${e}. How long was the ride?`
+          },
+          // 求開始時間 (start)
+          {
+            ask: 'start',
+            text: (s, e, dur) => `Amy took ${dur} to finish the running race and crossed the finish line at ${e}. When did she start running?`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `Baking the cake took ${dur}, and it came out of the oven at ${e}. When did baking start?`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `Sam practiced piano for ${dur} and finished at ${e}. When did he start practicing?`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `The art class lasted ${dur} and ended at ${e}. When did the class start?`
+          },
+          // 求結束時間 (end)
+          {
+            ask: 'end',
+            text: (s, e, dur) => `Max started doing homework at ${s} and spent ${dur}. What time did he finish?`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `Swimming practice began at ${s} and lasted ${dur}. What time did it end?`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `A picnic started at ${s} and went on for ${dur}. What time did it finish?`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `Cartoons came on at ${s} and ran for ${dur}. What time did they end?`
+          }
+        ]
+      },
+      zh: {
+        docTitle: '互動式 99 乘法表與數學練習',
+        langBtn: 'English (EN)',
+        tabMulDiv: '99 乘除法練習',
+        tabLength: '長度單位轉換',
+        tabTime: '時鐘加減練習',
+        mulTitle: '99 乘法表（點擊格子顯示答案）',
+        btnHideAll: '全部遮蔽',
+        btnShowAll: '全部顯示',
+        verticalHeading: '直式乘除法練習',
+        labelMode: '題型：',
+        modes: {
+          'div-remainder': '除法：有餘數（直式）',
+          'div-mixed': '除法：混合（整除 & 有餘數）',
+          'div-exact': '除法：整除（÷ 單位數）',
+          'mul-mixed': '乘法：混合（單位數 & 雙位數 × 單位數）',
+          'mul-single': '乘法：單位數 × 單位數',
+          'mul-double': '乘法：雙位數 × 單位數',
+          'all-mixed': '全部混合（乘除＋有餘數）'
+        },
+        vScore: (c, t) => `答對：<strong>${c}</strong> 題 ｜ 總練習：<strong>${t}</strong> 題`,
+        lblQuotient: '商',
+        lblRemainder: '餘數',
+        btnCheckV: '核對答案',
+        btnNextV: '下一題',
+        needNum: '請先輸入數字答案！',
+        needDiv: '請先輸入完整的商與餘數！',
+        vCorrect: (s) => `✅ 答對了！ ${s}`,
+        vWrong: '❌ 再試試看！（可利用下方草稿區計算）',
+        scratch: '✏️ 草稿計算區（可直接手寫）',
+        clearScratch: '清除草稿',
+        lenTitle: '長度單位轉換練習',
+        lenTipTitle: '單位換算提示',
+        formula1: '1 米 = 100 厘米',
+        formula2: '1 厘米 = 10 毫米',
+        convHeading: '第一部分：單位換算填空（每次 3 題）',
+        ctxHeading: '第二部分：生活情境填單位（每次 3 題）',
+        units: { m: '米', cm: '厘米', mm: '毫米' },
+        selectUnitPlaceholder: '-- 選單位 --',
+        btnCheckLen: '核對全部 6 題',
+        btnNewLen: '換一批新題目（6 題）',
+        lenScore: (c, t) => `累計答對：<strong>${c}</strong> / <strong>${t}</strong> 題`,
+        okBadge: '✅ 正確',
+        badBadge: (ans) => `❌ 正解：${ans}`,
+        lenSummary: (c) => c === 6
+          ? '🎉 太棒了！6 題全部答對！'
+          : `這組答對了 ${c} / 6 題，再接再厲！`,
+        formatConvPrompt: (q, u) => {
+          if (q.kind === 'm_to_cm') return `${q.a} ${u.m} =`;
+          if (q.kind === 'cm_to_mm') return `${q.a} ${u.cm} =`;
+          if (q.kind === 'm_cm_to_cm') return `${q.a} ${u.m} ${q.b} ${u.cm} =`;
+          if (q.kind === 'mm_to_cm') return `${q.a} ${u.mm} =`;
+          if (q.kind === 'cm_to_m') return `${q.a} ${u.cm} =`;
+          if (q.kind === 'cm_mm_to_mm') return `${q.a} ${u.cm} ${q.b} ${u.mm} =`;
+          return '';
+        },
+        contextBank: [
+          { id: 'coin', format: () => `一枚硬幣厚度約 3 ___。`, ans: 'mm' },
+          { id: 'ant', format: () => `螞蟻身長約 5 ___。`, ans: 'mm' },
+          { id: 'lead', format: () => `鉛筆筆芯直徑約 2 ___。`, ans: 'mm' },
+          { id: 'sesame', format: () => `一粒芝麻長度約 3 ___。`, ans: 'mm' },
+          { id: 'card', format: () => `一張信用卡厚度約 1 ___。`, ans: 'mm' },
+          { id: 'tom', format: () => `小明身高 150 ___。`, ans: 'cm' },
+          { id: 'umbrella', format: () => `雨傘長度是 100 ___。`, ans: 'cm' },
+          { id: 'pencil', format: () => `一支鉛筆長約 18 ___。`, ans: 'cm' },
+          { id: 'book', format: () => `數學課本寬度約 21 ___。`, ans: 'cm' },
+          { id: 'desk', format: () => `書桌高度約 75 ___。`, ans: 'cm' },
+          { id: 'palm', format: () => `手掌寬度約 8 ___。`, ans: 'cm' },
+          { id: 'door', format: () => `教室門高度約 2 ___。`, ans: 'm' },
+          { id: 'bus', format: () => `校巴車身長約 10 ___。`, ans: 'm' },
+          { id: 'court', format: () => `籃球場長度約 28 ___。`, ans: 'm' },
+          { id: 'tree', format: () => `大樹高度約 8 ___。`, ans: 'm' },
+          { id: 'pool', format: () => `游泳池長度約 50 ___。`, ans: 'm' }
+        ],
+        /* 時間加減分頁文字 */
+        timeTitle: '時鐘時間加減練習',
+        timeTipTitle: '時間換算提示',
+        timeFormula1: '1 小時 = 60 分鐘',
+        timeFormula2: '中午 12:00 為 pm（am 上午 / pm 下午）',
+        timeQuizHeading: '時間計算題（3 題算式 ＋ 1 題情境文字題）',
+        btnCheckTime: '核對全部 4 題',
+        btnNewTime: '換一批新題目（4 題）',
+        timeSummary: (c) => c === 4
+          ? '🎉 太厲害了！4 題時間練習全部答對！'
+          : `這組答對了 ${c} / 4 題，再接再厲！`,
+        formatDuration: (h, m) => {
+          const parts = [];
+          if (h > 0) parts.push(`${h} 小時`);
+          if (m > 0) parts.push(`${m} 分鐘`);
+          return parts.join('');
+        },
+        hrLabel: '小時',
+        minLabel: '分鐘',
+        wordScenarios: [
+          // 求經過時間 (elapsed)
+          {
+            ask: 'elapsed',
+            text: (s, e) => `小明於 ${s} 出門上學，於 ${e} 到學校，用時多久？`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `電影於 ${s} 開演，於 ${e} 播映完畢，這部電影共長多久？`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `小美於 ${s} 開始看故事書，看到 ${e} 休息，她一共看了多久？`
+          },
+          {
+            ask: 'elapsed',
+            text: (s, e) => `巴士於 ${s} 開出，於 ${e} 抵達目的地，車程共花了多久？`
+          },
+          // 求開始時間 (start)
+          {
+            ask: 'start',
+            text: (s, e, dur) => `小花用了 ${dur} 完成跑步比賽，於 ${e} 到達終點，她是什麼時候起跑的？`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `烤蛋糕需要 ${dur}，於 ${e} 出爐，請問是什麼時候開始烤的？`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `阿華練琴用了 ${dur}，於 ${e} 練完，他是什麼時候開始練琴的？`
+          },
+          {
+            ask: 'start',
+            text: (s, e, dur) => `美術課上了 ${dur}，於 ${e} 下課，這堂課是什麼時候開始的？`
+          },
+          // 求結束時間 (end)
+          {
+            ask: 'end',
+            text: (s, e, dur) => `阿明於 ${s} 開始寫功課，花了 ${dur} 寫完，他是什麼時候寫完的？`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `游泳訓練於 ${s} 開始，進行了 ${dur}，請問是什麼時候結束的？`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `野餐活動於 ${s} 開始，持續了 ${dur}，是什麼時候結束的？`
+          },
+          {
+            ask: 'end',
+            text: (s, e, dur) => `動畫片於 ${s} 開始播放，一共播了 ${dur}，是什麼時候播完的？`
+          }
+        ]
+      }
+    };
+
+    const convGenerators = [
+      () => {
+        const a = Math.floor(Math.random() * 40) + 2;
+        return { kind: 'm_to_cm', a, b: 0, suffixUnit: 'cm', ans: a * 100 };
+      },
+      () => {
+        const a = Math.floor(Math.random() * 90) + 5;
+        return { kind: 'cm_to_mm', a, b: 0, suffixUnit: 'mm', ans: a * 10 };
+      },
+      () => {
+        const a = Math.floor(Math.random() * 9) + 1;
+        const b = Math.floor(Math.random() * 95) + 1;
+        return { kind: 'm_cm_to_cm', a, b, suffixUnit: 'cm', ans: a * 100 + b };
+      },
+      () => {
+        const cm = Math.floor(Math.random() * 45) + 3;
+        return { kind: 'mm_to_cm', a: cm * 10, b: 0, suffixUnit: 'cm', ans: cm };
+      },
+      () => {
+        const m = Math.floor(Math.random() * 20) + 1;
+        return { kind: 'cm_to_m', a: m * 100, b: 0, suffixUnit: 'm', ans: m };
+      },
+      () => {
+        const a = Math.floor(Math.random() * 15) + 1;
+        const b = Math.floor(Math.random() * 9) + 1;
+        return { kind: 'cm_mm_to_mm', a, b, suffixUnit: 'mm', ans: a * 10 + b };
+      }
+    ];
+
+    function t() {
+      return i18n[currentLang];
+    }
+
+    function applyLanguage() {
+      const dict = t();
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-Hant';
+      document.title = dict.docTitle;
+      document.getElementById('lang-toggle').textContent = dict.langBtn;
+      document.getElementById('tab-muldiv').textContent = dict.tabMulDiv;
+      document.getElementById('tab-length').textContent = dict.tabLength;
+      document.getElementById('tab-time').textContent = dict.tabTime;
+
+      // 分頁一文字
+      document.getElementById('mul-title').textContent = dict.mulTitle;
+      document.getElementById('btn-hide-all').textContent = dict.btnHideAll;
+      document.getElementById('btn-show-all').textContent = dict.btnShowAll;
+      document.getElementById('vertical-heading').textContent = dict.verticalHeading;
+      document.getElementById('label-mode').textContent = dict.labelMode;
+
+      const diffSelect = document.getElementById('difficulty');
+      const prevMode = diffSelect.value || 'div-remainder';
+      diffSelect.innerHTML = '';
+      Object.entries(dict.modes).forEach(([val, label]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        diffSelect.appendChild(opt);
+      });
+      diffSelect.value = prevMode;
+
+      document.getElementById('lbl-quotient').textContent = dict.lblQuotient;
+      document.getElementById('lbl-remainder').textContent = dict.lblRemainder;
+      document.getElementById('btn-check-v').textContent = dict.btnCheckV;
+      document.getElementById('btn-next-v').textContent = dict.btnNextV;
+      document.getElementById('lbl-scratch-1').textContent = dict.scratch;
+      document.getElementById('btn-clear-1').textContent = dict.clearScratch;
+      updateVScore();
+
+      // 分頁二文字
+      document.getElementById('len-title').textContent = dict.lenTitle;
+      document.getElementById('len-tip-title').textContent = dict.lenTipTitle;
+      document.getElementById('formula-1').textContent = dict.formula1;
+      document.getElementById('formula-2').textContent = dict.formula2;
+      document.getElementById('conv-heading').textContent = dict.convHeading;
+      document.getElementById('ctx-heading').textContent = dict.ctxHeading;
+      document.getElementById('btn-check-len').textContent = dict.btnCheckLen;
+      document.getElementById('btn-new-len').textContent = dict.btnNewLen;
+      document.getElementById('lbl-scratch-2').textContent = dict.scratch;
+      document.getElementById('btn-clear-2').textContent = dict.clearScratch;
+      updateLenScore();
+
+      renderLengthSet(false);
+      if (lenSetScored) {
+        checkLengthAnswers(true);
+      }
+
+      // 分頁三文字
+      document.getElementById('time-title').textContent = dict.timeTitle;
+      document.getElementById('time-tip-title').textContent = dict.timeTipTitle;
+      document.getElementById('time-formula-1').textContent = dict.timeFormula1;
+      document.getElementById('time-formula-2').textContent = dict.timeFormula2;
+      document.getElementById('time-quiz-heading').textContent = dict.timeQuizHeading;
+      document.getElementById('btn-check-time').textContent = dict.btnCheckTime;
+      document.getElementById('btn-new-time').textContent = dict.btnNewTime;
+      document.getElementById('lbl-scratch-3').textContent = dict.scratch;
+      document.getElementById('btn-clear-3').textContent = dict.clearScratch;
+      updateTimeScore();
+
+      renderTimeSet(false);
+      if (timeSetScored) {
+        checkTimeAnswers(true);
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'zh' : 'en';
+      applyLanguage();
+    }
+
+    /* ================= 分頁切換 ================= */
+    function switchTab(tab) {
+      document.getElementById('page-muldiv').style.display = tab === 'muldiv' ? 'flex' : 'none';
+      document.getElementById('page-length').style.display = tab === 'length' ? 'flex' : 'none';
+      document.getElementById('page-time').style.display = tab === 'time' ? 'flex' : 'none';
+
+      document.getElementById('tab-muldiv').classList.toggle('active', tab === 'muldiv');
+      document.getElementById('tab-length').classList.toggle('active', tab === 'length');
+      document.getElementById('tab-time').classList.toggle('active', tab === 'time');
+
+      setTimeout(() => {
+        resizeCanvas('scratch-1');
+        resizeCanvas('scratch-2');
+        resizeCanvas('scratch-3');
+      }, 20);
+    }
+
+    /* ================= 1. 99 乘法表 ================= */
+    const table = document.getElementById('multiplication-table');
+    for (let row = 1; row <= 9; row++) {
+      const tr = document.createElement('tr');
+      for (let col = 1; col <= 9; col++) {
+        const td = document.createElement('td');
+        if (row === 1 || col === 1) {
+          td.textContent = row === 1 ? col : row;
+          td.classList.add('header');
+        } else {
+          td.textContent = row * col;
+          td.classList.add('cell', 'hidden');
+          td.title = `${row} × ${col}`;
+          td.addEventListener('click', () => {
+            td.classList.toggle('hidden');
+            td.classList.toggle('revealed');
+          });
+        }
+        tr.appendChild(td);
+      }
+      table.appendChild(tr);
+    }
+
+    function toggleAll(show) {
+      document.querySelectorAll('.cell').forEach(cell => {
+        cell.classList.toggle('hidden', !show);
+        cell.classList.toggle('revealed', show);
+      });
+    }
+
+    /* ================= 2. 隨機直式乘除法 ================= */
+    let currentType = 'div';
+    let currentTop = 0;
+    let currentBottom = 0;
+    let dividend = 0;
+    let divisor = 0;
+    let expectedQuotient = 0;
+    let expectedRemainder = 0;
+    let hasRemainderField = true;
+
+    let vCorrectCount = 0;
+    let vTotalCount = 0;
+    let vAnswered = false;
+
+    const mulArea = document.getElementById('mul-area');
+    const divArea = document.getElementById('div-area');
+    const divRemRow = document.getElementById('div-remainder-row');
+    const topEl = document.getElementById('num-top');
+    const bottomEl = document.getElementById('num-bottom');
+    const mulInputEl = document.getElementById('mul-answer');
+    const divDivisorEl = document.getElementById('div-divisor');
+    const divDividendEl = document.getElementById('div-dividend');
+    const divQuotientEl = document.getElementById('div-quotient');
+    const divRemainderEl = document.getElementById('div-remainder');
+    const vFeedbackEl = document.getElementById('v-feedback');
+
+    function updateVScore() {
+      document.getElementById('v-score-board').innerHTML = t().vScore(vCorrectCount, vTotalCount);
+    }
+
+    function generateVerticalQuestion() {
+      const mode = document.getElementById('difficulty').value;
+      vFeedbackEl.textContent = '';
+      vFeedbackEl.className = 'feedback';
+      vAnswered = false;
+
+      let effectiveMode = mode;
+      if (mode === 'all-mixed') {
+        effectiveMode = Math.random() < 0.5 ? 'mul-mixed' : 'div-mixed';
+      }
+
+      if (effectiveMode.startsWith('mul-')) {
+        currentType = 'mul';
+        mulArea.style.display = 'flex';
+        divArea.style.display = 'none';
+
+        const isDouble = effectiveMode === 'mul-double' || (effectiveMode === 'mul-mixed' && Math.random() < 0.5);
+        currentTop = isDouble
+          ? Math.floor(Math.random() * 90) + 10
+          : Math.floor(Math.random() * 8) + 2;
+        currentBottom = Math.floor(Math.random() * 8) + 2;
+
+        topEl.textContent = currentTop;
+        bottomEl.textContent = currentBottom;
+        mulInputEl.value = '';
+      } else {
+        currentType = 'div';
+        mulArea.style.display = 'none';
+        divArea.style.display = 'flex';
+
+        divisor = Math.floor(Math.random() * 8) + 2;
+        expectedQuotient = Math.floor(Math.random() * 18) + 2;
+
+        if (effectiveMode === 'div-remainder') {
+          hasRemainderField = true;
+          expectedRemainder = Math.floor(Math.random() * (divisor - 1)) + 1;
+        } else if (effectiveMode === 'div-mixed') {
+          hasRemainderField = true;
+          expectedRemainder = Math.floor(Math.random() * divisor);
+        } else {
+          hasRemainderField = false;
+          expectedRemainder = 0;
         }
 
-        // 检查答案
-        function checkAnswer() {
-            const userAnswer = parseInt(document.getElementById("answer").value);
-            totalNum++;
-            const res = document.getElementById("result");
+        divRemRow.style.display = hasRemainderField ? 'flex' : 'none';
+        dividend = divisor * expectedQuotient + expectedRemainder;
 
-            if (userAnswer === answer) {
-                correctNum++;
-                res.innerText = "✅ 回答正确！";
-                res.className = "result correct";
-            } else {
-                res.innerText = `❌ 答案错误，正确答案是：${answer}`;
-                res.className = "result wrong";
-            }
+        divDivisorEl.textContent = divisor;
+        divDividendEl.textContent = dividend;
+        divQuotientEl.value = '';
+        divRemainderEl.value = '';
+      }
+    }
 
-            // 更新分数
-            document.getElementById("correct").innerText = correctNum;
-            document.getElementById("total").innerText = totalNum;
+    function checkVerticalAnswer() {
+      const dict = t();
+      let isCorrect = false;
+      let summary = '';
 
-            // 1秒后自动下一题
-            setTimeout(generateQuestion, 1000);
+      if (currentType === 'mul') {
+        const userVal = parseInt(mulInputEl.value, 10);
+        if (isNaN(userVal)) {
+          vFeedbackEl.textContent = dict.needNum;
+          vFeedbackEl.className = 'feedback wrong';
+          return;
+        }
+        const ans = currentTop * currentBottom;
+        isCorrect = userVal === ans;
+        summary = `${currentTop} × ${currentBottom} = ${ans}`;
+      } else {
+        const qVal = parseInt(divQuotientEl.value, 10);
+        const rVal = hasRemainderField
+          ? (divRemainderEl.value.trim() === '' ? 0 : parseInt(divRemainderEl.value, 10))
+          : 0;
+
+        if (isNaN(qVal) || (hasRemainderField && isNaN(rVal))) {
+          vFeedbackEl.textContent = dict.needDiv;
+          vFeedbackEl.className = 'feedback wrong';
+          return;
+        }
+        isCorrect = (qVal === expectedQuotient) && (rVal === expectedRemainder);
+        summary = expectedRemainder > 0
+          ? `${dividend} ÷ ${divisor} = ${expectedQuotient} … ${expectedRemainder}`
+          : `${dividend} ÷ ${divisor} = ${expectedQuotient}`;
+      }
+
+      if (isCorrect) {
+        vFeedbackEl.textContent = dict.vCorrect(summary);
+        vFeedbackEl.className = 'feedback correct';
+        if (!vAnswered) {
+          vCorrectCount++;
+          vTotalCount++;
+          vAnswered = true;
+        }
+      } else {
+        vFeedbackEl.textContent = dict.vWrong;
+        vFeedbackEl.className = 'feedback wrong';
+        if (!vAnswered) {
+          vTotalCount++;
+          vAnswered = true;
+        }
+      }
+      updateVScore();
+    }
+
+    function handleVEnter(e) {
+      if (e.key === 'Enter') {
+        if (vFeedbackEl.classList.contains('correct')) {
+          generateVerticalQuestion();
+        } else {
+          checkVerticalAnswer();
+        }
+      }
+    }
+    mulInputEl.addEventListener('keydown', handleVEnter);
+    divQuotientEl.addEventListener('keydown', handleVEnter);
+    divRemainderEl.addEventListener('keydown', handleVEnter);
+
+    /* ================= 3. 長度單位轉換練習（每次 3 + 3 = 6 題） ================= */
+    let currentConvSet = [];
+    let currentCtxSet = [];
+    let lenCorrectTotal = 0;
+    let lenQuestionTotal = 0;
+    let lenSetScored = false;
+
+    function updateLenScore() {
+      document.getElementById('len-score-board').innerHTML = t().lenScore(lenCorrectTotal, lenQuestionTotal);
+    }
+
+    function pickRandomIndices(maxLen, count) {
+      const idx = Array.from({ length: maxLen }, (_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      return idx.slice(0, count);
+    }
+
+    function generateLengthSet() {
+      const chosenGens = pickRandomIndices(convGenerators.length, 3);
+      const ctxIndices = pickRandomIndices(i18n.en.contextBank.length, 3);
+
+      currentConvSet = chosenGens.map(i => {
+        const qData = convGenerators[i]();
+        return { ...qData, userVal: '' };
+      });
+
+      currentCtxSet = ctxIndices.map(i => ({
+        bankIndex: i,
+        userUnit: ''
+      }));
+
+      lenSetScored = false;
+      document.getElementById('len-feedback').textContent = '';
+      document.getElementById('len-feedback').className = 'feedback';
+      renderLengthSet(true);
+    }
+
+    function renderLengthSet(resetInputs) {
+      const dict = t();
+      const convContainer = document.getElementById('conversion-questions');
+      const ctxContainer = document.getElementById('context-questions');
+      convContainer.innerHTML = '';
+      ctxContainer.innerHTML = '';
+
+      currentConvSet.forEach((q, idx) => {
+        const row = document.createElement('div');
+        row.className = 'question-item';
+
+        const qText = document.createElement('div');
+        qText.className = 'q-text';
+        qText.textContent = `${idx + 1}. ${dict.formatConvPrompt(q, dict.units)}`;
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.className = 'q-input-num';
+        input.inputmode = 'numeric';
+        input.placeholder = '?';
+        input.value = resetInputs ? '' : q.userVal;
+        input.addEventListener('input', (e) => {
+          currentConvSet[idx].userVal = e.target.value;
+        });
+
+        const suffix = document.createElement('span');
+        suffix.style.fontWeight = 'bold';
+        suffix.textContent = dict.units[q.suffixUnit];
+
+        const res = document.createElement('div');
+        res.className = 'q-result';
+
+        row.appendChild(qText);
+        row.appendChild(input);
+        row.appendChild(suffix);
+        row.appendChild(res);
+        convContainer.appendChild(row);
+      });
+
+      currentCtxSet.forEach((item, idx) => {
+        const bankItem = dict.contextBank[item.bankIndex];
+        const row = document.createElement('div');
+        row.className = 'question-item';
+
+        const qText = document.createElement('div');
+        qText.className = 'q-text';
+        qText.textContent = `${idx + 1}. ${bankItem.format(dict.units)}`;
+
+        const select = document.createElement('select');
+        select.className = 'q-select-unit';
+
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = dict.selectUnitPlaceholder;
+        select.appendChild(ph);
+
+        ['m', 'cm', 'mm'].forEach(uKey => {
+          const opt = document.createElement('option');
+          opt.value = uKey;
+          opt.textContent = dict.units[uKey];
+          select.appendChild(opt);
+        });
+
+        select.value = resetInputs ? '' : item.userUnit;
+        select.addEventListener('change', (e) => {
+          currentCtxSet[idx].userUnit = e.target.value;
+        });
+
+        const res = document.createElement('div');
+        res.className = 'q-result';
+
+        row.appendChild(qText);
+        row.appendChild(select);
+        row.appendChild(res);
+        ctxContainer.appendChild(row);
+      });
+    }
+
+    function checkLengthAnswers(isReapplyOnly = false) {
+      const dict = t();
+      let roundCorrect = 0;
+
+      const convRows = document.querySelectorAll('#conversion-questions .question-item');
+      currentConvSet.forEach((q, idx) => {
+        const parsed = parseInt(q.userVal, 10);
+        const resEl = convRows[idx].querySelector('.q-result');
+        const isOk = !isNaN(parsed) && parsed === q.ans;
+        if (isOk) {
+          roundCorrect++;
+          resEl.textContent = dict.okBadge;
+          resEl.className = 'q-result ok';
+        } else {
+          resEl.textContent = dict.badBadge(`${q.ans} ${dict.units[q.suffixUnit]}`);
+          resEl.className = 'q-result bad';
+        }
+      });
+
+      const ctxRows = document.querySelectorAll('#context-questions .question-item');
+      currentCtxSet.forEach((item, idx) => {
+        const bankItem = dict.contextBank[item.bankIndex];
+        const resEl = ctxRows[idx].querySelector('.q-result');
+        const isOk = item.userUnit === bankItem.ans;
+        if (isOk) {
+          roundCorrect++;
+          resEl.textContent = dict.okBadge;
+          resEl.className = 'q-result ok';
+        } else {
+          resEl.textContent = dict.badBadge(dict.units[bankItem.ans]);
+          resEl.className = 'q-result bad';
+        }
+      });
+
+      if (!isReapplyOnly && !lenSetScored) {
+        lenCorrectTotal += roundCorrect;
+        lenQuestionTotal += 6;
+        lenSetScored = true;
+        updateLenScore();
+      }
+
+      const fb = document.getElementById('len-feedback');
+      fb.textContent = dict.lenSummary(roundCorrect);
+      fb.className = `feedback ${roundCorrect === 6 ? 'correct' : 'wrong'}`;
+    }
+
+    /* ================= 4. 時鐘加減練習（3 題算式 + 1 題情境文字題 = 4 題） ================= */
+    let currentTimeSet = [];
+    let timeCorrectTotal = 0;
+    let timeQuestionTotal = 0;
+    let timeSetScored = false;
+
+    function updateTimeScore() {
+      document.getElementById('time-score-board').innerHTML = t().lenScore(timeCorrectTotal, timeQuestionTotal);
+    }
+
+    function minsTo12H(totalMins) {
+      const mNorm = ((totalMins % 1440) + 1440) % 1440;
+      const h24 = Math.floor(mNorm / 60);
+      const min = mNorm % 60;
+      const period = h24 >= 12 ? 'pm' : 'am';
+      let h12 = h24 % 12;
+      if (h12 === 0) h12 = 12;
+      return { h12, min, period };
+    }
+
+    function format12H(obj) {
+      const hh = String(obj.h12).padStart(2, '0');
+      const mm = String(obj.min).padStart(2, '0');
+      return `${hh}:${mm} ${obj.period}`;
+    }
+
+    function generateOneMathTimeQuestion(typeIndex) {
+      const startH = Math.floor(Math.random() * 14) + 6; // 06:00 ~ 19:59
+      const startM = Math.random() < 0.75
+        ? Math.floor(Math.random() * 12) * 5
+        : Math.floor(Math.random() * 60);
+      const startTotal = startH * 60 + startM;
+
+      const durH = Math.floor(Math.random() * 4);
+      const durM = durH === 0
+        ? (Math.floor(Math.random() * 9) + 2) * 5
+        : (Math.floor(Math.random() * 12)) * 5;
+      const diffMins = durH * 60 + durM;
+      const endTotal = startTotal + diffMins;
+
+      if (typeIndex === 0) {
+        return {
+          isWord: false,
+          mode: 'add_end',
+          startObj: minsTo12H(startTotal),
+          endObj: minsTo12H(endTotal),
+          durH,
+          durM,
+          ansObj: minsTo12H(endTotal),
+          userH: '',
+          userM: '',
+          userP: 'am'
+        };
+      } else if (typeIndex === 1) {
+        return {
+          isWord: false,
+          mode: 'sub_start',
+          startObj: minsTo12H(endTotal),
+          endObj: minsTo12H(startTotal),
+          durH,
+          durM,
+          ansObj: minsTo12H(startTotal),
+          userH: '',
+          userM: '',
+          userP: 'am'
+        };
+      } else {
+        return {
+          isWord: false,
+          mode: 'missing_start',
+          startObj: minsTo12H(startTotal),
+          endObj: minsTo12H(endTotal),
+          durH,
+          durM,
+          ansObj: minsTo12H(startTotal),
+          userH: '',
+          userM: '',
+          userP: 'am'
+        };
+      }
+    }
+
+    function generateOneWordTimeQuestion() {
+      const scenarioIndex = Math.floor(Math.random() * i18n.en.wordScenarios.length);
+      const askType = i18n.en.wordScenarios[scenarioIndex].ask; // 'elapsed' | 'start' | 'end'
+
+      const startH = Math.floor(Math.random() * 13) + 7; // 07:00 ~ 19:59
+      const startM = Math.random() < 0.75
+        ? Math.floor(Math.random() * 12) * 5
+        : Math.floor(Math.random() * 60);
+      const startTotal = startH * 60 + startM;
+
+      // 經過時間：至少 15 分鐘，最多 3 小時 50 分鐘
+      const durH = Math.floor(Math.random() * 3); // 0 ~ 2 小時
+      const durM = durH === 0
+        ? (Math.floor(Math.random() * 9) + 3) * 5 // 15 ~ 55 分鐘
+        : (Math.floor(Math.random() * 11) + 1) * 5; // 5 ~ 55 分鐘
+      const diffMins = durH * 60 + durM;
+      const endTotal = startTotal + diffMins;
+
+      return {
+        isWord: true,
+        scenarioIndex,
+        ask: askType,
+        startObj: minsTo12H(startTotal),
+        endObj: minsTo12H(endTotal),
+        durH,
+        durM,
+        ansObj: askType === 'start' ? minsTo12H(startTotal) : minsTo12H(endTotal),
+        userH: '',
+        userM: '',
+        userP: 'am'
+      };
+    }
+
+    function generateTimeSet() {
+      const types = [0, 1, 2].sort(() => Math.random() - 0.5);
+      const mathQs = types.map(tp => generateOneMathTimeQuestion(tp));
+      const wordQ = generateOneWordTimeQuestion();
+
+      currentTimeSet = [...mathQs, wordQ];
+      timeSetScored = false;
+
+      const fb = document.getElementById('time-feedback');
+      fb.textContent = '';
+      fb.className = 'feedback';
+      renderTimeSet(true);
+    }
+
+    function createClockTimeWidget(item, idx, resetInputs) {
+      const wrap = document.createElement('span');
+      wrap.className = 'time-inline-group';
+
+      const hInput = document.createElement('input');
+      hInput.type = 'number';
+      hInput.className = 'time-box';
+      hInput.placeholder = 'hh';
+      hInput.min = 1;
+      hInput.max = 12;
+      hInput.inputmode = 'numeric';
+      hInput.value = resetInputs ? '' : item.userH;
+      hInput.addEventListener('input', (e) => {
+        currentTimeSet[idx].userH = e.target.value;
+      });
+
+      const colon = document.createElement('strong');
+      colon.textContent = ':';
+
+      const mInput = document.createElement('input');
+      mInput.type = 'number';
+      mInput.className = 'time-box';
+      mInput.placeholder = 'mm';
+      mInput.min = 0;
+      mInput.max = 59;
+      mInput.inputmode = 'numeric';
+      mInput.value = resetInputs ? '' : item.userM;
+      mInput.addEventListener('input', (e) => {
+        currentTimeSet[idx].userM = e.target.value;
+      });
+
+      const pSelect = document.createElement('select');
+      pSelect.className = 'time-ampm';
+      ['am', 'pm'].forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        pSelect.appendChild(opt);
+      });
+      pSelect.value = resetInputs ? 'am' : item.userP;
+      pSelect.addEventListener('change', (e) => {
+        currentTimeSet[idx].userP = e.target.value;
+      });
+
+      wrap.appendChild(hInput);
+      wrap.appendChild(colon);
+      wrap.appendChild(mInput);
+      wrap.appendChild(pSelect);
+      return wrap;
+    }
+
+    function createDurationWidget(item, idx, resetInputs, dict) {
+      const wrap = document.createElement('span');
+      wrap.className = 'time-inline-group';
+
+      const hInput = document.createElement('input');
+      hInput.type = 'number';
+      hInput.className = 'time-box';
+      hInput.placeholder = '0';
+      hInput.min = 0;
+      hInput.max = 23;
+      hInput.inputmode = 'numeric';
+      hInput.value = resetInputs ? '' : item.userH;
+      hInput.addEventListener('input', (e) => {
+        currentTimeSet[idx].userH = e.target.value;
+      });
+
+      const hLbl = document.createElement('span');
+      hLbl.className = 'dur-unit-lbl';
+      hLbl.textContent = dict.hrLabel;
+
+      const mInput = document.createElement('input');
+      mInput.type = 'number';
+      mInput.className = 'time-box';
+      mInput.placeholder = '0';
+      mInput.min = 0;
+      mInput.max = 59;
+      mInput.inputmode = 'numeric';
+      mInput.value = resetInputs ? '' : item.userM;
+      mInput.addEventListener('input', (e) => {
+        currentTimeSet[idx].userM = e.target.value;
+      });
+
+      const mLbl = document.createElement('span');
+      mLbl.className = 'dur-unit-lbl';
+      mLbl.textContent = dict.minLabel;
+
+      wrap.appendChild(hInput);
+      wrap.appendChild(hLbl);
+      wrap.appendChild(mInput);
+      wrap.appendChild(mLbl);
+      return wrap;
+    }
+
+    function renderTimeSet(resetInputs) {
+      const dict = t();
+      const container = document.getElementById('time-questions');
+      container.innerHTML = '';
+
+      currentTimeSet.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = item.isWord ? 'question-item word-problem' : 'question-item';
+
+        const qText = document.createElement('div');
+        qText.className = 'q-text';
+
+        const durStr = dict.formatDuration(item.durH, item.durM);
+
+        if (!item.isWord) {
+          const widget = createClockTimeWidget(item, idx, resetInputs);
+          if (item.mode === 'add_end') {
+            qText.append(`${idx + 1}. ${format12H(item.startObj)} + ${durStr} = `);
+            qText.appendChild(widget);
+          } else if (item.mode === 'sub_start') {
+            qText.append(`${idx + 1}. ${format12H(item.startObj)} - ${durStr} = `);
+            qText.appendChild(widget);
+          } else {
+            qText.append(`${idx + 1}. `);
+            qText.appendChild(widget);
+            qText.append(` + ${durStr} = ${format12H(item.endObj)}`);
+          }
+        } else {
+          const sc = dict.wordScenarios[item.scenarioIndex];
+          const promptLine = document.createElement('div');
+          promptLine.textContent = `${idx + 1}. ${sc.text(format12H(item.startObj), format12H(item.endObj), durStr)}`;
+          qText.appendChild(promptLine);
+
+          if (item.ask === 'elapsed') {
+            qText.appendChild(createDurationWidget(item, idx, resetInputs, dict));
+          } else {
+            qText.appendChild(createClockTimeWidget(item, idx, resetInputs));
+          }
         }
 
-        // 初始加载题目
-        window.onload = generateQuestion;
+        const res = document.createElement('div');
+        res.className = 'q-result';
 
-        // 回车提交
-        document.getElementById("answer").addEventListener("keydown", (e) => {
-            if (e.key === "Enter") checkAnswer();
-        });
-    </script>
+        row.appendChild(qText);
+        row.appendChild(res);
+        container.appendChild(row);
+      });
+    }
+
+    function checkTimeAnswers(isReapplyOnly = false) {
+      const dict = t();
+      let roundCorrect = 0;
+
+      const rows = document.querySelectorAll('#time-questions .question-item');
+      currentTimeSet.forEach((item, idx) => {
+        const resEl = rows[idx].querySelector('.q-result');
+        let isOk = false;
+        let expectedDisplay = '';
+
+        if (item.isWord && item.ask === 'elapsed') {
+          const hVal = item.userH.trim() === '' ? 0 : parseInt(item.userH, 10);
+          const mVal = item.userM.trim() === '' ? 0 : parseInt(item.userM, 10);
+          const hasAnyInput = item.userH.trim() !== '' || item.userM.trim() !== '';
+
+          isOk = hasAnyInput
+            && !isNaN(hVal) && !isNaN(mVal)
+            && hVal === item.durH && mVal === item.durM;
+          expectedDisplay = dict.formatDuration(item.durH, item.durM);
+        } else {
+          const hVal = parseInt(item.userH, 10);
+          const mVal = parseInt(item.userM, 10);
+          const isValid = !isNaN(hVal) && !isNaN(mVal) && hVal >= 1 && hVal <= 12 && mVal >= 0 && mVal <= 59;
+          isOk = isValid
+            && hVal === item.ansObj.h12
+            && mVal === item.ansObj.min
+            && item.userP === item.ansObj.period;
+          expectedDisplay = format12H(item.ansObj);
+        }
+
+        if (isOk) {
+          roundCorrect++;
+          resEl.textContent = dict.okBadge;
+          resEl.className = 'q-result ok';
+        } else {
+          resEl.textContent = dict.badBadge(expectedDisplay);
+          resEl.className = 'q-result bad';
+        }
+      });
+
+      if (!isReapplyOnly && !timeSetScored) {
+        timeCorrectTotal += roundCorrect;
+        timeQuestionTotal += 4;
+        timeSetScored = true;
+        updateTimeScore();
+      }
+
+      const fb = document.getElementById('time-feedback');
+      fb.textContent = dict.timeSummary(roundCorrect);
+      fb.className = `feedback ${roundCorrect === 4 ? 'correct' : 'wrong'}`;
+    }
+
+    /* ================= 5. 手寫草稿畫布（支援三畫布且 100% 清除） ================= */
+    const pads = {};
+
+    function initCanvas(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      pads[id] = { canvas, ctx, drawing: false };
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dpr = window.devicePixelRatio || 1;
+        const scaleX = rect.width ? (canvas.width / dpr) / rect.width : 1;
+        const scaleY = rect.height ? (canvas.height / dpr) / rect.height : 1;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function start(e) {
+        pads[id].drawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function move(e) {
+        if (!pads[id].drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stop() {
+        pads[id].drawing = false;
+      }
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
+
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', stop);
+
+      resizeCanvas(id);
+    }
+
+    function resizeCanvas(id) {
+      const pad = pads[id];
+      if (!pad) return;
+      const rect = pad.canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+
+      if (pad.canvas.width !== targetW || pad.canvas.height !== targetH) {
+        pad.canvas.width = targetW;
+        pad.canvas.height = targetH;
+      }
+
+      pad.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pad.ctx.lineWidth = 2.5;
+      pad.ctx.lineCap = 'round';
+      pad.ctx.lineJoin = 'round';
+      pad.ctx.strokeStyle = '#1e293b';
+    }
+
+    function clearCanvas(id) {
+      const pad = pads[id];
+      if (!pad) return;
+      resizeCanvas(id);
+      pad.ctx.save();
+      pad.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+      pad.ctx.restore();
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas('scratch-1');
+      resizeCanvas('scratch-2');
+      resizeCanvas('scratch-3');
+    });
+
+    // 初始化
+    initCanvas('scratch-1');
+    initCanvas('scratch-2');
+    initCanvas('scratch-3');
+    generateVerticalQuestion();
+    generateLengthSet();
+    generateTimeSet();
+    applyLanguage();
+  </script>
+
 </body>
 </html>
